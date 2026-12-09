@@ -2,31 +2,41 @@ import cv2
 import mediapipe as mp
 import numpy as np
 
-#создаем детектор
 handsDetector = mp.solutions.hands.Hands()
 cap = cv2.VideoCapture(0)
+cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
+cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
+
 while(cap.isOpened()):
     ret, frame = cap.read()
     if cv2.waitKey(1) & 0xFF == ord('q') or not ret:
         break
     flipped = np.fliplr(frame)
-    # переводим его в формат RGB для распознавания
     flippedRGB = cv2.cvtColor(flipped, cv2.COLOR_BGR2RGB)
-    # Распознаем
+    flippedHSV = cv2.cvtColor(flipped, cv2.COLOR_BGR2HSV)
     results = handsDetector.process(flippedRGB)
-    # Рисуем распознанное, если распозналось
+
     if results.multi_hand_landmarks is not None:
-        # нас интересует только подушечка указательного пальца (индекс 8)
-        # нужно умножить координаты а размеры картинки
-        x_tip = int(results.multi_hand_landmarks[0].landmark[8].x * 
-                flippedRGB.shape[1])
-        y_tip = int(results.multi_hand_landmarks[0].landmark[8].y *
-                flippedRGB.shape[0])
-        cv2.circle(flippedRGB,(x_tip, y_tip), 10, (255, 0, 0), -1)
-        print(results.multi_hand_landmarks[0])
-    # переводим в BGR и показываем результат
-    res_image = cv2.cvtColor(flippedRGB, cv2.COLOR_RGB2BGR)
-    cv2.imshow("Hands", res_image)
+        colors = []
+        for point in range(21):
+            x_coord = int(results.multi_hand_landmarks[0].landmark[point].x *
+                        flippedRGB.shape[1])
+            y_coord = int(results.multi_hand_landmarks[0].landmark[point].y *
+                        flippedRGB.shape[0])
+            colors.append(flippedHSV[y_coord, x_coord])
+        colors = sorted(colors, key = lambda x: x[0])
+        color_max = colors[-1]
+        color_min = colors[0]
+
+        lowerb = np.array([color_min[0], 0, 0])
+        upperb = np.array([color_max[0], 255, 255])
+        res = cv2.inRange(flippedHSV, lowerb, upperb)
+    else:
+        res = np.ones((flippedRGB.shape[0], flippedRGB.shape[1]), dtype="uint8") * 255
+    cv2.imshow("Hands", 1-res)
 
 # освобождаем ресурсы
 handsDetector.close()
+
+
+

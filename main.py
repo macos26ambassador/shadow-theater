@@ -31,7 +31,7 @@ while cap.isOpened():
         color_min = colors[2]
         color_max = colors[-3]
 
-        lowerb = np.array([color_min[0], 40, 0])
+        lowerb = np.array([color_min[0], 40, 60])
         upperb = np.array([color_max[0], 255, 255])
         res = cv2.inRange(flippedHSV, lowerb, upperb)
     else:

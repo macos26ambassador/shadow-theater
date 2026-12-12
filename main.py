@@ -11,7 +11,7 @@ from config import *
 handsDetector = mp.solutions.hands.Hands(max_num_hands=2, model_complexity=1, min_detection_confidence=0.3, min_tracking_confidence=0.3)
 
 model = load_model("keras_Model.h5", compile=False)
-play_class = random.sample(CLASS_NAMES, 5)
+play_class = random.sample(CLASS_NAMES, NUM_CLASSES)
 current_class = 0
 current_state = 0
 
@@ -78,10 +78,19 @@ while cap.isOpened():
             if CLASS_NAMES[index] == play_class[current_class] and prediction[index] >= MIN_CONF:
                 current_class += 1
                 time_start = time.time()
-                if current_class == len(play_class):
+                if current_class == NUM_CLASSES:
                     current_state = 1
 
+
     if current_state == 0:
+        cur_image = cv2.imread(f"{play_class[current_class]}.png")
+        cur_image = cv2.cvtColor(cur_image, cv2.COLOR_BGR2GRAY)
+        h_cur, w_cur = cur_image.shape
+        y_offset = h - h_cur
+        x_offset = w - w_cur
+        result[y_offset:h, x_offset:w] = cur_image
+        cv2.putText(result, "Example of the figure", TEXT3, cv2.FONT_HERSHEY_SIMPLEX, 0.7, 0, 3)
+
         left = TIME_LIMIT - int(time.time() - time_start)
         if left <= 0:
             current_state = 2

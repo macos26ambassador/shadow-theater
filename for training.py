@@ -1,3 +1,4 @@
+# данный код нужен для отснятия обучающей выборки для keras
 import cv2
 import mediapipe as mp
 import numpy as np

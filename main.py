@@ -5,22 +5,13 @@ import math
 import time
 import random
 from tf_keras.models import load_model
-
-TIME_LIMIT = 15
-MIN_CONF = 0.8
-X_SCREEN = 1280
-Y_SCREEN = 720
-NEW_CONNECTIONS = [(9, 0), (13, 0), (5, 17), (5, 2), (5, 1), (13, 2), (17, 2), (9, 2)]
-PTS = [0, 1, 2, 5, 9, 13, 17]
-TEXT1 = (20, 40)
-TEXT2 = (20, 80)
+from config import *
 
 
 handsDetector = mp.solutions.hands.Hands(max_num_hands=2, model_complexity=1, min_detection_confidence=0.3, min_tracking_confidence=0.3)
 
 model = load_model("keras_Model.h5", compile=False)
-class_names = ['Bird', 'Crab', 'Dog', 'Elk', 'Rabit', 'Goat', 'Snail', 'Cat', 'Goose']
-play_class = random.sample(class_names, 5)
+play_class = random.sample(CLASS_NAMES, 5)
 current_class = 0
 current_state = 0
 
@@ -67,7 +58,7 @@ while cap.isOpened():
             dy = points[5][1] - points[0][1]
             dz = points[5][2] - points[0][2]
             dist = math.sqrt(dx * dx + dy * dy + dz * dz)
-            thikness = max(10, int((dist / h) * 130))
+            thikness = max(MIN_THICKNESS, int((dist / h) * THICKNESS_KEF))
 
             for start, end in connections:
                 cv2.line(result, (points[start][0], points[start][1]),(points[end][0], points[end][1]), 0, thickness=thikness)
@@ -79,12 +70,12 @@ while cap.isOpened():
             cv2.fillPoly(result, [polygon_points], 0)
 
             for p in points:
-                cv2.circle(result, (p[0], p[1]), thikness // 2, 0, -1)
+                cv2.circle(result, (p[0], p[1]), thikness//2, 0, -1)
 
         if current_state == 0:
             prediction = model(preprocess(result), training=False).numpy()[0]
             index = int(np.argmax(prediction))
-            if class_names[index] == play_class[current_class] and prediction[index] >= MIN_CONF:
+            if CLASS_NAMES[index] == play_class[current_class] and prediction[index] >= MIN_CONF:
                 current_class += 1
                 time_start = time.time()
                 if current_class == len(play_class):

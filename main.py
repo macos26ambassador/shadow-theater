@@ -23,7 +23,7 @@ connections = list(mp.solutions.hands.HAND_CONNECTIONS) # встроенные �
 connections.extend(NEW_CONNECTIONS) # мои пары точек, которые нужно соединить линиями
 
 
-def preprocess(mask): # подготовить изображение для keras, эта функция написана Claude
+def preprocess(mask): # подготовить изображение для keras
     h, w = mask.shape
     s = min(h, w)
     x0 = (w - s) // 2
@@ -92,7 +92,7 @@ while cap.isOpened():
 
         left = TIME_LIMIT - int(time.time() - time_start) # считаем оставшееся время
         if left <= 0:
-            current_state = 2 # если время закончилось, меняем статус на победу
+            current_state = 2 # если время закончилось, меняем статус на поражение
         else:
             cv2.putText(result, f"Show a {play_class[current_class]} with your hands",TEXT1, cv2.FONT_HERSHEY_SIMPLEX, 1, 0, 2) # печатаем инчтрукцию на экране
             cv2.putText(result, f"Time left: {left}",TEXT2, cv2.FONT_HERSHEY_SIMPLEX, 1, 0, 2) # пишем оставшееся время

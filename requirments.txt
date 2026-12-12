@@ -1,0 +1,6 @@
+tensorflow>=2.16.0
+mediapipe>=0.10.14
+opencv-python>=4.9.0
+numpy>=2.0.0,<2.3.0
+protobuf>=6.31.1,<7.0.0
+h5py>=3.10.0

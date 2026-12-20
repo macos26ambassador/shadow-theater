@@ -1,9 +1,0 @@
-0 Bird
-1 Crab
-2 Dog
-3 Elk
-4 Rabit
-5 Goat
-6 Snail
-7 Cat
-8 Goose

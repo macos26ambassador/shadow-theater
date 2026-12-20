@@ -11,9 +11,11 @@ from config import *
 handsDetector = mp.solutions.hands.Hands(max_num_hands=4, model_complexity=1, min_detection_confidence=MIN_DETECTION_CONF, min_tracking_confidence=MIN_DETECTION_CONF) # создаём основной детектор для рук, максимальное число в кадре - 2
 
 model = load_model("keras_Model.h5", compile=False) # подгружаем модельку-классификатор
-play_class = [random.sample(CLASS_NAMES, NUM_CLASSES), random.sample(CLASS_NAMES, NUM_CLASSES)]
+play_list = random.sample(CLASS_NAMES, NUM_CLASSES) # формируем список фигур, которые нужно показать обоим игрокам
+play_class = [play_list, play_list] # список для отслеживания положения каждого из игроков в списке фигур
 current_class = [0, 0] # индекс текущего элемента в списке play_class
 current_state = -1 # -1: экран правил, 0: идет игра, 1: победил 1-й, 2: победил 2-й
+final_time = 0 # устанавливаем значение времени финиша нулём, чтобы пересчитывать в конце только в случае если его значение всё ещё 0
 
 cap = cv2.VideoCapture(CAMERA) # снимаем видеопоток
 cap.set(cv2.CAP_PROP_FRAME_WIDTH, X_SCREEN)
@@ -54,7 +56,8 @@ while cap.isOpened():
         current_state = 0
         match_start = time.time()  # запускаем таймер ровно в момент старта
     if key == ord('r') and current_state in [1, 2]:  # рестарт на R после победы
-        play_class = [random.sample(CLASS_NAMES, NUM_CLASSES), random.sample(CLASS_NAMES, NUM_CLASSES)]
+        play_list = random.sample(CLASS_NAMES, NUM_CLASSES)
+        play_class = [play_list, play_list]
         current_class = [0, 0]
         current_state = 0
         match_start = time.time()
@@ -65,7 +68,7 @@ while cap.isOpened():
     rgb = cv2.cvtColor(flipped, cv2.COLOR_BGR2RGB) # преобразуем в RGB
     results = handsDetector.process(rgb) # обрабатываем и находим руки
 
-    result = [np.full((h, w // 2), 255, dtype=np.uint8), np.full((h, w // 2), 255, dtype=np.uint8)] # создаём полностью белую маску
+    result = [np.full((h, w // 2), 255, dtype=np.uint8), np.full((h, w // 2), 255, dtype=np.uint8)] # создаём две полностью белых маски
     if True:
         if results.multi_hand_landmarks:
             hands_pvp = PVP(results.multi_hand_landmarks)
@@ -104,7 +107,7 @@ while cap.isOpened():
             if current_state == 0: # отслеживаем игровой статус
                 final_time = time.time() - match_start
                 cur_image = cv2.imread(f"{play_class[num][current_class[num]]}.png") # загружаем изображение с примером нужной фигуры
-                cur_image = cv2.cvtColor(cur_image, cv2.COLOR_BGR2GRAY) # преобразуем в одноканальное изобраение
+                cur_image = cv2.cvtColor(cur_image, cv2.COLOR_BGR2GRAY) # преобразуем в одноканальное изображение
                 h_cur, w_cur = cur_image.shape
                 y_offset = h - h_cur
                 x_offset = w//2 - w_cur
@@ -129,7 +132,8 @@ while cap.isOpened():
             cv2.putText(full_screen, "[ PRESS SPACE TO START ]", (w // 2 - 220, h - 100), cv2.FONT_HERSHEY_SIMPLEX,
                         1.0, 0, 3)
         elif current_state in [1, 2]:
-            final_time = time.time() - match_start
+            if not final_time:
+                final_time = time.time() - match_start
             full_screen[:] = 255
             cv2.rectangle(full_screen, (30, 30), (w - 30, h - 30), 0, 6)
             winner_text = f"PLAYER {current_state} WINS!"
